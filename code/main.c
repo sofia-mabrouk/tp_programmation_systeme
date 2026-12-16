@@ -4,6 +4,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "commands.h"
@@ -32,17 +33,26 @@ int main() {
     pid_t pid;
     int status;
 
+    struct timespec start, finish;
+    clock_gettime(CLOCK_REALTIME, &start);
+
     pid = fork();
 
     if (pid != 0) { // Processus parent
       wait(&status);
+      clock_gettime(CLOCK_REALTIME, &finish);
+
+      double elapsed_ms = (finish.tv_sec - start.tv_sec) * 1000.0 +
+                          (finish.tv_nsec - start.tv_nsec) / 1e6;
       char buffer[BUFFER];
 
       // Affichage du statut de la dernière commande
       if (WIFEXITED(status)) {
-        sprintf(buffer, "enseash [exit:%d] %% ", WEXITSTATUS(status));
+        sprintf(buffer, "enseash [exit:%d|%d ms] %% ", WEXITSTATUS(status),
+                (int)(elapsed_ms));
       } else if (WIFSIGNALED(status)) {
-        sprintf(buffer, "enseash [sig:%d] %% ", WTERMSIG(status));
+        sprintf(buffer, "enseash [sig:%d|%d ms] %% ", WTERMSIG(status),
+                (int)(elapsed_ms));
       }
 
       write(STDOUT_FILENO, buffer, BUFFER);
@@ -55,6 +65,10 @@ int main() {
       } else if (strcmp(command_buffer, "exit") == 0) {
         write(STDOUT_FILENO, EXIT_MSG, strlen(EXIT_MSG));
         kill(pid, SIGINT);
+
+      } else if (strcmp(command_buffer, "test") == 0) {
+        printf("abc\n");
+        exit(EXIT_SUCCESS);
 
       } else {
         display_prompt();

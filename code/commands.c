@@ -4,7 +4,7 @@
 #include <string.h> 
 #include <sys/wait.h>
 
-#include "repl.h"
+#include "commands.h"
 
 int ls_command(void) {
 
@@ -26,6 +26,9 @@ int ls_command(void) {
         write(STDOUT_FILENO, ERROR_MSG, strlen(ERROR_MSG));
         return EXIT_FAILURE;
     }
+}
 
-    return EXIT_SUCCESS;
+int exit_command(void) {
+    write(STDOUT_FILENO, EXIT_MSG, strlen(EXIT_MSG));
+    exit(EXIT_SUCCESS);
 }

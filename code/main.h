@@ -1,2 +1,2 @@
-#define WELCOME_MESSAGE "Bienvenue dans le Shell ENSEA.\n Pour quitter, tapez 'exit'.\n"
+#define WELCOME_MESSAGE "Welcome to the ENSEA Shell.\n To quit, type 'exit'.\n"
 #define PROMPT "enseash %"
